@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    container_name: prtd-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-productrealtimedashboard}
+      POSTGRES_USER: ${POSTGRES_USER:-prtd}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prtd_dev_pw}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-prtd} -d ${POSTGRES_DB:-productrealtimedashboard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: prtd-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:5000
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-productrealtimedashboard};Username=${POSTGRES_USER:-prtd};Password=${POSTGRES_PASSWORD:-prtd_dev_pw}"
+      Jwt__Issuer: ${JWT_ISSUER:-ProductRealtimeDashboard}
+      Jwt__Audience: ${JWT_AUDIENCE:-ProductRealtimeDashboard.Client}
+      Jwt__Secret: ${JWT_SECRET}
+      Jwt__AccessMinutes: ${JWT_ACCESS_MINUTES:-60}
+      Jwt__RefreshDays: ${JWT_REFRESH_DAYS:-7}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__From: ${SMTP_FROM:-}
+      Storage__ReportsPath: ${FILE_STORAGE_PATH:-/var/prtd/reports}
+    ports:
+      - "5000:5000"
+    volumes:
+      - reports:/var/prtd/reports
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: prtd-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:
+  reports:

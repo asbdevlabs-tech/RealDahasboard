@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProductRealtimeDashboard.Api/ProductRealtimeDashboard.Api.csproj" />
+    <Project Path="src/ProductRealtimeDashboard.Application/ProductRealtimeDashboard.Application.csproj" />
+    <Project Path="src/ProductRealtimeDashboard.Domain/ProductRealtimeDashboard.Domain.csproj" />
+    <Project Path="src/ProductRealtimeDashboard.Infrastructure/ProductRealtimeDashboard.Infrastructure.csproj" />
+    <Project Path="src/ProductRealtimeDashboard.Shared/ProductRealtimeDashboard.Shared.csproj" />
+  </Folder>
+</Solution>
